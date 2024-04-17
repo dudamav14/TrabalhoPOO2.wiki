@@ -2,11 +2,11 @@
 * Factory
 * Decorator
 * Observer
-* fachada
-* strategy
+* Fachada
+* Strategy
 
 ## Factory
-Usado para fazer as instancias de cada tipo de hambúrguer pedido;
+Usado para fazer as instâncias de cada tipo de hambúrguer pedido;
 
 ```java
 package Factory;
@@ -52,10 +52,63 @@ public class MaisCarne implements Decorator{
 
 
 ## Oberserver
-Para avisar quando o lanche fica pronto
+Notifica o Cliente quando seu pedido estiver pronto através de uma classe chamada "GARÇOM";
 
-## fachada
-Sera usada de interface 
+```java
+package Observer;
+import Strategy.Strategy;
+
+public class Garcom implements Obs{
+    public void update(Strategy s, double t){
+        System.out.println("Pedido pronto!");
+        s.formaDePagamento(t);
+    }
+}
+```
+
+## Fachada
+Será usada como interface de comunicação, escondendo a complexidade de implementação do código; 
+
+```java
+public void fazerPedido(List<Cliente> clientes, List<List<Integer>> adicionaisClientes) {
+        Obs g = new Garcom();
+        for (int i = 0; i < clientes.size(); i++) {
+            addObserver(g);
+            System.out.println("--------------------");
+            Cliente cliente = clientes.get(i);
+            List<Integer> pedidos = cliente.getPedidos();
+            List<Integer> adicionais = adicionaisClientes.get(i);
+            for (int j = 0; j < pedidos.size(); j++) {
+                Integer pedido = pedidos.get(j);
+                Integer adicional = adicionais.get(j);
+                Hamburguer h = fabrica.hamburguerFactory(pedido);
+                h.setPreco(0.0);
+                if (adicional == 1) {
+                    Decorator d = new MaisCarne(h);
+                    d.adicionais();
+                } else if (adicional == 2) {
+                    Decorator d = new MaisOvo(h);
+                    d.adicionais();
+                }
+                h.preparar();
+                //total += h.getPreco();
+            }
+            notifyObserver();
+            removeObserver(g);
+        }
+    }
+```
 
 ## Strategy
-Para selecionar o método de pagamento
+Usado para selecionar o método de pagamento
+
+```java
+package Strategy;
+public class StategyPix implements Strategy {
+    
+    @Override
+    public void formaDePagamento(double valor) {
+        System.out.println("Pagando " + valor + " no PIX!");
+    }
+}
+```
